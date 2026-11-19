@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07111f">
+    <meta name="description" content="Find and post local jobs with QuickWork.">
+    
+    <title>QuickWork — HWRER YOU GET, FIT FOR YOU.</title>
+    
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js" defer></script>
+    <script src="index.js" defer></script>
+  </head>
+  <body>
+
+    <!-- ── Header ─────────────────────────────────────────────────────────── -->
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="QuickWork home">
+        <span class="brand-mark" aria-hidden="true">q</span>
+        <span>quick<span class="brand-accent">work</span></span>
+      </a>
+      <div class="header-actions">
+        <!-- shown when logged out -->
+        <button class="button button-green" id="login-btn" type="button">Log in</button>
+        <!-- shown when logged in -->
+        <button class="button button-light account-btn-inner" id="account-btn" type="button" hidden>
+          <span class="header-avatar" id="header-avatar"></span>
+          <span id="account-btn-name"></span>
+        </button>
+        <button class="button button-green" id="post-job-btn" type="button" data-open-post hidden>Post a job ↗</button>
+        <button class="button button-outline" id="signout-header-btn" type="button" hidden>Sign out</button>
+      </div>
+    </header>
+
+    <p class="connection-notice" id="connection-notice" role="status" hidden></p>
+
+    <main>
+
+      <!-- ══ HOME PAGE (logged out) ══════════════════════════════════════════ -->
+      <div id="home-view">
+        <section class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-dot"></span> LOCAL WORK. REAL OPPORTUNITY.</div>
+            <h1>WHERE YOU  GET  JOB,<br>THAT  FIT <span>  YOU.</span></h1>
+            <p>Find flexible jobs in your community or post your own listing.</p>
+            <div class="hero-proof">
+            
+            </div>
+          </div>
+
+          <div class="hero-art" aria-hidden="true">
+            <div class="art-sun"></div>
+            <div class="art-bars">
+              <span style="height:40%"></span>
+              <span style="height:60%"></span>
+              <span style="height:80%"></span>
+              <span style="height:55%"></span>
+              <span style="height:95%"></span>
+            </div>
+              <center>
+            <div class="art-trend"WHERE TO WORKS AND PAY.>
+          
+            <img src="style" alt="width:200px" srcset="job.png">
+            </center>
+          </div>
+        </section>
+      </div>
+
+      <!-- ══ APP VIEW (logged in) ════════════════════════════════════════════ -->
+      <div id="app-view" hidden>
+        <section class="jobs-section" id="jobs">
+          <div class="section-heading">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-dot"></span> THE LATEST OPPORTUNITIES</div>
+              <h2>Work that works <span>for you.</span></h2>
+            </div>
+          </div>
+
+          <form class="search-panel" id="search-form" role="search">
+            <label class="search-field">
+              <span class="field-icon" aria-hidden="true">⌕</span>
+              <span class="visually-hidden">Job title or keyword</span>
+              <input id="keyword" type="search" placeholder="Job title or keyword">
+            </label>
+            <span class="search-divider" aria-hidden="true"></span>
+            <label class="search-field">
+              <span class="field-icon" aria-hidden="true">⌖</span>
+              <span class="visually-hidden">Location</span>
+              <input id="location" type="search" placeholder="Town or postcode">
+            </label>
+            <button class="button button-green search-button" type="submit">Search →</button>
+          </form>
+
+          <div class="jobs-toolbar">
+            <div class="category-list" role="group" aria-label="Filter by category">
+              <button class="category-chip selected" type="button" data-category="All">All <span>00</span></button>
+              <button class="category-chip" type="button" data-category="Hospitality">Hospitality</button>
+              <button class="category-chip" type="button" data-category="Retail">Retail</button>
+              <button class="category-chip" type="button" data-category="Events">Events</button>
+              <button class="category-chip" type="button" data-category="Delivery">Delivery</button>
+            </div>
+            <label class="sort-control">Sort by
+              <select id="sort-jobs" aria-label="Sort jobs">
+                <option value="recent">Most recent</option>
+                <option value="pay">Pay: high to low</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="jobs-layout">
+            <div class="job-list" id="job-list" aria-live="polite"></div>
+            <aside class="employer-card">
+              <div class="employer-sparkle"></div>
+              <div class="eyebrow">POST A JOB</div>
+              <h3>Someone nearby needs your help.</h3>
+              <p>Post a listing in minutes and connect with local people ready to work.</p>
+              <button class="button button-green employer-button" type="button" data-open-post>Post a job ↗</button>
+            </aside>
+          </div>
+
+          <p class="job-status" id="job-status" role="status" hidden></p>
+          <p class="empty-state" id="empty-state" hidden>No jobs match your search. Try a different keyword or location.</p>
+          <div class="jobs-bottom">
+            <span>Showing <strong id="result-count">0</strong> opportunities</span>
+            <span>Updated regularly <span class="tiny-spark"></span></span>
+          </div>
+        </section>
+      </div>
+
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="#">
+        <span class="brand-mark" aria-hidden="true">q</span>
+        <span>quick<span class="brand-accent">work</span></span>
+      </a>
+      <span>Good work grows in good communities.</span>
+      <span>© 2026 QuickWork</span>
+    </footer>
+
+    <!-- ── Post a job modal ───────────────────────────────────────────────── -->
+    <dialog class="modal" id="job-modal" aria-labelledby="job-modal-title">
+      <form class="modal-form" id="job-form">
+        <button class="modal-close" type="button" data-close-modal aria-label="Close">×</button>
+        <div class="eyebrow"><span class="eyebrow-dot"></span> POST A JOB</div>
+        <h2 id="job-modal-title">Post an opportunity</h2>
+        <p class="modal-intro">Share the details so local people know what to expect.</p>
+        <div class="form-grid">
+          <label class="form-label full-field">Job title<input name="title" required maxlength="70" placeholder="e.g. Weekend café assistant"></label>
+          <label class="form-label">Category
+            <select name="category" required>
+              <option value="Hospitality">Hospitality</option>
+              <option value="Retail">Retail</option>
+              <option value="Events">Events</option>
+              <option value="Delivery">Delivery</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+          <label class="form-label">Location<input name="location" required maxlength="70" placeholder="Town or neighborhood"></label>
+          <label class="form-label">Pay<input name="pay" required maxlength="40" placeholder="e.g. £13 per hour"></label>
+          <label class="form-label full-field">Date and hours<input name="schedule" required maxlength="70" placeholder="e.g. Saturday, 9am–3pm"></label>
+          <label class="form-label full-field">What will they do?<textarea name="description" required maxlength="280" rows="3" placeholder="Describe the main duties..."></textarea></label>
+        </div>
+        <button class="button button-green modal-submit" type="submit">Publish job →</button>
+        <p class="form-note">Your name is shown as the contact for this listing.</p>
+      </form>
+    </dialog>
+
+    <!-- ── Apply modal ───────────────────────────────────────────────────── -->
+    <dialog class="modal modal--wide" id="apply-modal" aria-labelledby="apply-modal-title">
+      <div class="modal-form">
+        <button class="modal-close" type="button" data-close-modal aria-label="Close">×</button>
+
+        <!-- Job detail header -->
+        <div class="apply-job-header">
+          <div class="apply-job-logo" id="apply-logo"></div>
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> <span id="apply-category"></span></div>
+            <h2 id="apply-modal-title"></h2>
+            <p class="apply-job-meta">
+              <span id="apply-company"></span>
+              <span class="apply-dot">·</span>
+              <span id="apply-location"></span>
+              <span class="apply-dot">·</span>
+              <span id="apply-schedule"></span>
+            </p>
+          </div>
+          <div class="apply-job-pay" id="apply-pay"></div>
+        </div>
+
+        <p class="apply-job-desc" id="apply-job-desc"></p>
+
+        <div class="apply-divider"></div>
+
+        <!-- Apply form -->
+        <form id="apply-form">
+          <input type="hidden" name="jobId">
+          <div class="eyebrow" style="margin-bottom:14px"><span class="eyebrow-dot"></span> APPLY FOR THIS JOB</div>
+
+          <div class="form-grid">
+            <label class="form-label full-field">Your full name
+              <input name="applicantName" type="text" required maxlength="100" autocomplete="name" placeholder="e.g. John Smith">
+            </label>
+            <label class="form-label">Phone number
+              <input name="phone" type="tel" required maxlength="30" autocomplete="tel" placeholder="e.g. +27 71 234 5678">
+            </label>
+            <label class="form-label">Email address
+              <input name="applicantEmail" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
+            </label>
+          </div>
+
+          <label class="form-label" style="margin-top:4px">Why are you a good fit? <span class="optional">(optional)</span>
+            <textarea name="message" maxlength="400" rows="3"
+              placeholder="Tell the poster a bit about yourself and why you're the right person..."></textarea>
+          </label>
+
+          <button class="button button-green modal-submit" type="submit" id="apply-submit">
+            Send application →
+          </button>
+          <p class="form-note">Your name, phone, and email will be shared with the job poster so they can contact you.</p>
+        </form>
+
+        <!-- Already applied state -->
+        <div id="apply-already" hidden>
+          <div class="apply-success">
+            <span class="apply-success-icon">✓</span>
+            <div>
+              <strong>Application sent!</strong>
+              <p>You've already applied for this job. The poster will be in touch.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Own listing state -->
+        <div id="apply-own" hidden>
+          <div class="apply-info">
+            <span>✳</span>
+            <p>This is your own listing. You can manage it from <strong>My account</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- ── Auth modal (Log in / Create account) ─────────────────────────── -->
+    <dialog class="modal" id="auth-modal" aria-labelledby="auth-modal-title">
+      <form class="modal-form" id="auth-form">
+        <button class="modal-close" type="button" data-close-modal aria-label="Close">×</button>
+        <div class="eyebrow"><span class="eyebrow-dot"></span> QUICKWORK ACCOUNT</div>
+        <h2 id="auth-modal-title">Welcome back</h2>
+        <p class="modal-intro" id="auth-intro">One account to find jobs and post listings.</p>
+        <div class="auth-mode" role="group">
+          <button type="button" class="selected" data-auth-mode="signin">Log in</button>
+          <button type="button" data-auth-mode="signup">Create account</button>
+        </div>
+        <label class="form-label auth-signup-field" hidden>Your name
+          <input name="fullName" maxlength="100" autocomplete="name" placeholder="Full name">
+        </label>
+        <label class="form-label auth-signup-field" hidden>Profile picture <span class="optional">(optional)</span>
+          <div class="avatar-upload-row">
+            <div class="avatar-preview" id="signup-avatar-preview">?</div>
+            <label class="avatar-upload-btn">
+              Choose photo
+              <input type="file" name="avatarFile" accept="image/*" class="avatar-file-input" id="signup-avatar-input">
+            </label>
+          </div>
+        </label>
+        <label class="form-label">Email address
+          <input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
+        </label>
+        <label class="form-label">Password
+          <input name="password" type="password" required minlength="8" maxlength="128" autocomplete="current-password" placeholder="At least 8 characters">
+        </label>
+        <button class="button button-green modal-submit" type="submit" id="auth-submit">Log in →</button>
+        <p class="form-note">One free account — post jobs <strong>and</strong> find work.</p>
+      </form>
+    </dialog>
+
+    <!-- ── Account / dashboard modal ────────────────────────────────────── -->
+    <dialog class="modal" id="account-modal" aria-labelledby="account-modal-title">
+      <div class="modal-form account-modal-content">
+        <button class="modal-close" type="button" data-close-modal aria-label="Close">×</button>
+        <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR ACCOUNT</div>
+        <h2 id="account-modal-title">My account</h2>
+        <p class="modal-intro" id="account-summary"></p>
+
+        <details class="profile-edit-section" id="profile-edit-section">
+          <summary class="profile-edit-toggle">Edit profile</summary>
+          <form class="profile-edit-form" id="profile-edit-form" novalidate>
+            <div class="profile-avatar-row">
+              <div class="avatar-preview avatar-preview--lg" id="profile-avatar-preview"></div>
+              <label class="avatar-upload-btn">
+                Change photo
+                <input type="file" name="avatarFile" accept="image/*" class="avatar-file-input" id="profile-avatar-input">
+              </label>
+            </div>
+            <div class="form-grid">
+              <label class="form-label full-field">Your name
+                <input name="fullName" type="text" required maxlength="100" autocomplete="name" placeholder="Full name">
+              </label>
+            </div>
+            <div class="profile-edit-actions">
+              <button class="button button-green profile-save-btn" type="submit">Save →</button>
+              <button class="button button-light" type="button" id="profile-edit-cancel">Cancel</button>
+            </div>
+            <p class="form-note profile-edit-note" id="profile-edit-note" hidden></p>
+          </form>
+        </details>
+
+        <div id="account-dashboard" aria-live="polite"></div>
+        <button class="button button-light sign-out-button" id="sign-out-button" type="button">Sign out</button>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
