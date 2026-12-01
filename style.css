@@ -1333,3 +1333,240 @@ body::before {
   #account-btn-name { display: none; }
   #account-btn { padding: 4px; }
 }
+/* ── Payment Styles ─────────────────────────────────────────────────────────── */
+.payment-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.payment-header { margin-bottom: 16px; }
+
+.payment-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.payment-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 8px;
+  border: 2px solid var(--navy-border);
+  background: var(--navy-light);
+  cursor: pointer;
+  transition: all .2s;
+  position: relative;
+}
+
+.payment-card:hover {
+  border-color: var(--gold);
+}
+
+.payment-card.selected {
+  border-color: var(--gold);
+  background: rgba(212,168,67,0.08);
+}
+
+.payment-card input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.payment-card-inner {
+  flex: 1;
+}
+
+.payment-card h4 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--white);
+}
+
+.payment-price {
+  margin: 0 0 8px;
+  font: 700 18px 'Manrope', sans-serif;
+  color: var(--gold);
+}
+
+.payment-features {
+  margin: 2px 0;
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.payment-check {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--navy-mid);
+  color: var(--gold);
+  font-size: 14px;
+  flex-shrink: 0;
+  border: 1px solid var(--navy-border);
+}
+
+.payment-card.selected .payment-check {
+  background: var(--gold);
+  color: var(--navy);
+}
+
+#stripe-payment-form {
+  margin-top: 20px;
+}
+
+#stripe-element {
+  padding: 16px;
+  border-radius: 6px;
+  border: 1px solid var(--navy-border);
+  background: var(--navy-mid);
+  min-height: 44px;
+}
+
+.payment-submit {
+  width: 100%;
+  margin-top: 16px;
+}
+
+/* Payment modal */
+#payment-modal-content {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.payment-modal-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.payment-modal-success-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(80,180,100,0.15);
+  color: #60c080;
+  font-size: 32px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.payment-modal-success h3 {
+  margin: 0;
+  color: var(--white);
+  font-size: 20px;
+}
+
+.payment-modal-success p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.payment-modal-error {
+  padding: 30px 20px;
+  border-radius: 10px;
+  background: rgba(220,100,80,0.08);
+  border: 1px solid rgba(220,100,80,0.25);
+  color: #e07060;
+  text-align: center;
+}
+
+.payment-modal-error strong {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+
+.payment-modal-error p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ── Dashboard job cards (job owner dashboard) ─────────────────────────────── */
+.job-manage-card {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 16px;
+}
+.job-manage-info {
+  display: grid;
+  gap: 4px;
+}
+.job-manage-info strong {
+  font-size: 13px;
+  color: var(--white);
+}
+.job-manage-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.job-manage-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.job-manage-status {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.job-manage-status.status-open {
+  color: #60c080;
+  background: rgba(80,180,100,0.1);
+  border: 1px solid rgba(80,180,100,0.25);
+}
+.job-manage-status.status-closed {
+  color: var(--text-dim);
+  background: var(--navy-mid);
+  border: 1px solid var(--navy-border);
+}
+.dash-btn {
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+  border: none;
+}
+.dash-btn-toggle {
+  background: var(--navy-light);
+  color: var(--text);
+  border: 1px solid var(--navy-border);
+}
+.dash-btn-toggle:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.dash-btn-delete {
+  background: rgba(220,100,80,0.1);
+  color: #e07060;
+  border: 1px solid rgba(220,100,80,0.25);
+}
+.dash-btn-delete:hover {
+  background: rgba(220,100,80,0.2);
+  border-color: #e07060;
+}
+.job-manage-actions .dash-btn:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+/* ── Auth inline error ─────────────────────────────────────────────────────── */

@@ -10,6 +10,7 @@
     
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://js.stripe.com/v3"></script>
     <script src="supabase-config.js" defer></script>
     <script src="index.js" defer></script>
   </head>
@@ -163,7 +164,53 @@
           <label class="form-label full-field">Date and hours<input name="schedule" required maxlength="70" placeholder="e.g. Saturday, 9am–3pm"></label>
           <label class="form-label full-field">What will they do?<textarea name="description" required maxlength="280" rows="3" placeholder="Describe the main duties..."></textarea></label>
         </div>
-        <button class="button button-green modal-submit" type="submit">Publish job →</button>
+        
+        <!-- Payment options -->
+        <div class="payment-section" id="payment-options" hidden>
+          <div class="payment-header">
+            <div class="eyebrow" style="margin-bottom:10px"><span class="eyebrow-dot"></span> PROMOTE YOUR JOB</div>
+            <p class="modal-intro">Boost visibility with our paid options. Jobs appear at the top of search results.</p>
+          </div>
+          
+          <div class="payment-cards">
+            <label class="payment-card selected" id="basic-promo">
+              <input type="radio" name="payment-type" value="featured" checked>
+              <div class="payment-card-inner">
+                <h4>Featured Job</h4>
+                <p class="payment-price">£25</p>
+                <p class="payment-features">✓ Appears at top of search</p>
+                <p class="payment-features">✓ 7-day visibility</p>
+                <p class="payment-features">✓ Featured badge</p>
+              </div>
+              <span class="payment-check">✓</span>
+            </label>
+            
+            <label class="payment-card" id="promo-promo">
+              <input type="radio" name="payment-type" value="promoted">
+              <div class="payment-card-inner">
+                <h4>Promoted Listing</h4>
+                <p class="payment-price">£50</p>
+                <p class="payment-features">✓ Top of search + homepage</p>
+                <p class="payment-features">✓ 14-day visibility</p>
+                <p class="payment-features">✓ Priority support</p>
+              </div>
+              <span class="payment-check">✓</span>
+            </label>
+          </div>
+          
+          <div id="stripe-payment-form">
+            <div class="form-label">Payment Method</div>
+            <div id="stripe-element">
+              <!-- Stripe Elements will be inserted here -->
+            </div>
+          </div>
+          
+          <button class="button button-green payment-submit" type="button" id="process-payment">Pay and Post →</button>
+          <p class="form-note">You can also post for free (without promotion).</p>
+        </div>
+        
+        <!-- Free post button -->
+        <button class="button button-green modal-submit" type="submit" id="post-free-job">Post job for free →</button>
         <p class="form-note">Your name is shown as the contact for this listing.</p>
       </form>
     </dialog>
@@ -310,6 +357,14 @@
 
         <div id="account-dashboard" aria-live="polite"></div>
         <button class="button button-light sign-out-button" id="sign-out-button" type="button">Sign out</button>
+      </div>
+    </dialog>
+
+    <!-- ── Payment Success/Error Modal ───────────────────────────────────── -->
+    <dialog class="modal" id="payment-modal" aria-labelledby="payment-modal-title">
+      <div class="modal-form">
+        <button class="modal-close" type="button" data-close-modal aria-label="Close">×</button>
+        <div id="payment-modal-content"></div>
       </div>
     </dialog>
 

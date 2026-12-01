@@ -569,6 +569,13 @@ document.querySelectorAll('[data-close-modal]').forEach(b =>
 document.querySelectorAll('dialog').forEach(d =>
   d.addEventListener('click', e => { if (e.target === d) d.close(); }));
 
+// Payment modal close handler
+document.querySelector('#payment-modal').addEventListener('click', e => {
+  if (e.target === document.querySelector('#payment-modal')) {
+    document.querySelector('#payment-modal').close();
+  }
+});
+
 // Open job detail / apply modal when card is clicked
 function openApplyModal(jobId) {
   const job = jobs.find(j => j.id === jobId);
@@ -661,28 +668,126 @@ applyForm.addEventListener('submit', async e => {
 jobForm.addEventListener('submit', async e => {
   e.preventDefault();
   const btn = jobForm.querySelector('[type="submit"]');
-  btn.disabled = true;
-  try {
-    const v = new FormData(jobForm);
-    const { error } = await supabaseClient.from('jobs').insert({
-      poster_id:    currentUser.id,
-      company_name: currentProfile.full_name,
-      title:        v.get('title').trim(),
-      category:     v.get('category'),
-      location:     v.get('location').trim(),
-      schedule:     v.get('schedule').trim(),
-      pay:          v.get('pay').trim(),
-      description:  v.get('description').trim()
-    });
-    if (error) throw error;
-    jobModal.close(); jobForm.reset();
-    selectedCategory = 'All';
-    document.querySelectorAll('[data-category]').forEach(c =>
-      c.classList.toggle('selected', c.dataset.category === 'All'));
-    await refreshJobs();
-    showToast('Your job is now live!');
-  } catch (err) { showToast(`Could not post job: ${err.message}`); }
-  finally { btn.disabled = false; }
+  const postFreeBtn = document.querySelector('#post-free-job');
+  const processPaymentBtn = document.querySelector('#process-payment');
+  
+  // Determine if payment is selected
+  const paymentType = document.querySelector('input[name="payment-type"]:checked')?.value;
+  
+  if (paymentType) {
+    // Payment path - process payment first
+    processPaymentBtn.disabled = true;
+    processPaymentBtn.textContent = 'Processing payment...';
+    
+    try {
+      // Validate Stripe is loaded
+      if (!window.Stripe) {
+        throw new Error('Payment processing failed. Please check your internet connection.');
+      }
+      
+      // Create payment intent
+      const amountCents = paymentType === 'featured' ? 2500 : 5000; // £25 or £50
+      const clientSecret = await createStripePaymentIntent(amountCents, paymentType);
+      
+      // Confirm payment with Stripe
+      const { error: stripeError } = await stripe.confirmCardPayment(clientSecret, {
+        payment_method: {
+          card: stripeElement,
+          billing_details: {
+            name: currentProfile.full_name,
+            email: currentProfile.email
+          }
+        }
+      });
+      
+      if (stripeError) {
+        throw new Error(stripeError.message);
+      }
+      
+      // Payment successful - now post the job as featured
+      const v = new FormData(jobForm);
+      const { error } = await supabaseClient.from('jobs').insert({
+        poster_id:    currentUser.id,
+        company_name: currentProfile.full_name,
+        title:        v.get('title').trim(),
+        category:     v.get('category'),
+        location:     v.get('location').trim(),
+        schedule:     v.get('schedule').trim(),
+        pay:          v.get('pay').trim(),
+        description:  v.get('description').trim(),
+        featured:     true,
+        is_paid:      true
+      });
+      
+      if (error) throw error;
+      
+      jobModal.close(); 
+      jobForm.reset();
+      selectedCategory = 'All';
+      document.querySelectorAll('[data-category]').forEach(c =>
+        c.classList.toggle('selected', c.dataset.category === 'All'));
+      await refreshJobs();
+      showToast('Your job is now live! It appears at the top of search results.');
+      
+    } catch (err) {
+      showPaymentModal(
+        paymentType === 'featured' ? 'Featured Job' : 'Promoted Listing',
+        err.message,
+        true
+      );
+    } finally {
+      processPaymentBtn.disabled = false;
+      processPaymentBtn.textContent = 'Pay and Post →';
+    }
+    
+  } else {
+    // Free post path
+    btn.disabled = true;
+    try {
+      const v = new FormData(jobForm);
+      const { error } = await supabaseClient.from('jobs').insert({
+        poster_id:    currentUser.id,
+        company_name: currentProfile.full_name,
+        title:        v.get('title').trim(),
+        category:     v.get('category'),
+        location:     v.get('location').trim(),
+        schedule:     v.get('schedule').trim(),
+        pay:          v.get('pay').trim(),
+        description:  v.get('description').trim(),
+        featured:     false,
+        is_paid:      false
+      });
+      if (error) throw error;
+      jobModal.close(); jobForm.reset();
+      selectedCategory = 'All';
+      document.querySelectorAll('[data-category]').forEach(c =>
+        c.classList.toggle('selected', c.dataset.category === 'All'));
+      await refreshJobs();
+      showToast('Your job is now live!');
+    } catch (err) { showToast(`Could not post job: ${err.message}`); }
+    finally { btn.disabled = false; }
+  }
+});
+
+// Payment card selection
+document.querySelectorAll('.payment-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.payment-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    selectedPaymentType = card.querySelector('input[name="payment-type"]').value;
+  });
+});
+
+// Payment button (process payment)
+document.querySelector('#process-payment').addEventListener('click', async () => {
+  const paymentType = document.querySelector('input[name="payment-type"]:checked')?.value;
+  if (!paymentType) {
+    showToast('Please select a payment option first.');
+    return;
+  }
+  
+  // Trigger the actual form submission
+  document.querySelector('#job-form').dispatchEvent(new Event('submit', { cancelable: true }));
 });
 
 // Dashboard: toggle / delete
@@ -764,6 +869,91 @@ document.querySelectorAll('[data-category]').forEach(btn =>
     renderJobs();
   }));
 
+// ─── Payment functions ───────────────────────────────────────────────────────
+async function initializeStripe() {
+  if (!window.Stripe) return false;
+  if (!supabaseClient) return false;
+  
+  // Use test key for development - replace with production key when ready
+  stripe = window.Stripe('pk_test_TYooMQauvdEDq54NiTphI7jx');
+  return true;
+}
+
+async function createStripePaymentIntent(amountCents, paymentType) {
+  if (!supabaseClient) throw new Error('Not connected to database');
+  if (!currentUser) throw new Error('Not authenticated');
+  
+  const { data, error } = await supabaseClient.functions.invoke('create-payment-intent', {
+    body: {
+      amount: amountCents,
+      currency: 'gbp',
+      paymentType: paymentType,
+      userId: currentUser.id
+    }
+  });
+  
+  if (error) throw error;
+  return data.clientSecret;
+}
+
+function setupStripeElement() {
+  if (!stripe) return;
+  
+  const elements = stripe.elements();
+  stripeElement = elements.create('card', {
+    style: {
+      base: {
+        color: '#c8dae8',
+        fontFamily: '"Inter", system-ui, sans-serif',
+        fontSize: '14px',
+        '::placeholder': {
+          color: '#6a8fa8'
+        }
+      },
+      invalid: {
+        color: '#e07060',
+        iconColor: '#e07060'
+      }
+    }
+  });
+  
+  stripeElement.mount('#stripe-element');
+}
+
+function teardownStripeElement() {
+  if (stripeElement) {
+    stripeElement.unmount();
+    stripeElement.destroy();
+    stripeElement = null;
+  }
+}
+
+function showPaymentModal(title, message, isError = false) {
+  const modal = document.querySelector('#payment-modal');
+  const content = document.querySelector('#payment-modal-content');
+  
+  let html = '';
+  if (isError) {
+    html = `
+      <div class="payment-modal-error">
+        <strong>${esc(title)}</strong>
+        <p>${esc(message)}</p>
+      </div>
+    `;
+  } else {
+    html = `
+      <div class="payment-modal-success">
+        <div class="payment-modal-success-icon">✓</div>
+        <h3>${esc(title)}</h3>
+        <p>${esc(message)}</p>
+      </div>
+    `;
+  }
+  
+  content.innerHTML = html;
+  modal.showModal();
+}
+
 // ─── Boot ─────────────────────────────────────────────────────────────────────
 async function init() {
   updateView(); // show home page immediately
@@ -797,6 +987,13 @@ async function init() {
 
   // Load jobs if logged in
   if (currentProfile) await refreshJobs();
+
+  // Initialize Stripe payment
+  if (window.Stripe) {
+    if (await initializeStripe()) {
+      setupStripeElement();
+    }
+  }
 
   // Watch for auth changes
   supabaseClient.auth.onAuthStateChange((_evt, session) => {
